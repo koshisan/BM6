@@ -93,7 +93,7 @@
     "entity": {
         "sensor": {
             "voltage": {
-                "name": "Tension",
+                "name": "Voltage",
                 "state_attributes": {
                     "voltage_device": {
                         "name": "Actual tension"
@@ -161,7 +161,7 @@
                 }
             },
             "state": {
-                "name": "Stan",
+                "name": "State",
                 "state": {
                     "unknown": "Unknown",
                     "ok": "OK",
@@ -192,10 +192,10 @@
                 "name": "Acceleration"
             },
             "rapid_deceleration": {
-                "name": "Slowness"
+                "name": "Rapid deceleration"
             },
             "bluetooth_scanner": {
-                "name": "Skaner Bluetooth"
+                "name": "Bluetooth scanner"
             }
         }
     },
@@ -208,7 +208,7 @@
         },
         "battery_type": {
             "options": {
-                "fla": "Flooded acid-alley (FLA)",
+                "fla": "Flooded lead-acid (FLA)",
                 "efb": "Enhanced flooded battery (EFB)",
                 "agm": "Absorbing glass mat (AGM)",
                 "gel": "Gel cells (gel)",

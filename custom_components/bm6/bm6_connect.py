@@ -7,20 +7,22 @@ from dataclasses import dataclass
 import logging
 from enum import Enum
 from typing import Optional
-from bleak import BleakClient
+from bleak_retry_connector import BleakClientWithServiceCache, establish_connection
 from bleak.backends.characteristic import BleakGATTCharacteristic
 from bleak.backends.scanner import AdvertisementData
 from Crypto.Cipher import AES
 
 from habluetooth import BaseHaScanner, BluetoothScannerDevice
 from homeassistant.core import HomeAssistant
-from homeassistant.components.bluetooth import async_scanner_devices_by_address
+from homeassistant.components.bluetooth import (
+    async_ble_device_from_address,
+    async_scanner_devices_by_address,
+)
 
 from .const import (
     CHARACTERISTIC_UUID_NOTIFY,
     CHARACTERISTIC_UUID_WRITE,
     CRYPT_KEY,
-    BLEAK_CLIENT_TIMEOUT,
     GATT_DATA_REALTIME,
     GATT_DATA_VERSION,
     GATT_NOTIFY_REALTIME_PREFIX,
@@ -28,6 +30,10 @@ from .const import (
 )
 
 _LOGGER = logging.getLogger(__name__)
+
+# koshi: connector retries per read, and full read attempts per update
+CONNECT_ATTEMPTS = 3
+READ_ATTEMPTS = 2
 
 
 class BM6RealTimeState(Enum):
@@ -178,64 +184,68 @@ class BM6Connector:
 
     async def get_data(self) -> BM6Data:
         """Retrieve data from the BM6 device."""
+        # koshi: connect via bleak_retry_connector instead of a bare BleakClient
+        # with a hard 10 s timeout. Over weak links / proxies a connect often
+        # needs a couple of 133 retries and more than 10 s; HA picks the path
+        # (local adapter or proxy) itself and the connector retries with backoff.
+        ble_device = async_ble_device_from_address(
+            self.hass, self._address, connectable=True
+        )
+        if ble_device is None:
+            raise BM6DeviceError(f"Bluetooth device {self._address} not found")
+        best = self._scanners[0]
+        self._data = BM6Data(best.advertisement, best.scanner)
         exceptions: list[Exception] = []
-        for scanner in self._scanners:
-            _LOGGER.debug("Start getting data from the BM6 at %s via scanner %s", 
-                          self._address,
-                          scanner.scanner.name)
+        for attempt in range(1, READ_ATTEMPTS + 1):
+            client = None
             try:
-                self._data = BM6Data(
-                    scanner.advertisement, 
-                    scanner.scanner
+                client = await establish_connection(
+                    BleakClientWithServiceCache,
+                    ble_device,
+                    f"BM6 {self._address}",
+                    max_attempts=CONNECT_ATTEMPTS,
+                    ble_device_callback=lambda: async_ble_device_from_address(
+                        self.hass, self._address, connectable=True
+                    ) or ble_device,
                 )
-                async with BleakClient(
-                    scanner.ble_device, 
-                    timeout=BLEAK_CLIENT_TIMEOUT
-                ) as client:
-                    _LOGGER.debug(
-                        "Write to BM6 at %s characteristic %s",
-                        self._address,
-                        CHARACTERISTIC_UUID_WRITE,
-                    )
-                    await client.write_gatt_char(
-                        CHARACTERISTIC_UUID_WRITE,
-                        self._encrypt(bytearray.fromhex(GATT_DATA_REALTIME)),
-                        response=True,
-                    )
-                    _LOGGER.debug("Wait for data from BM6 at %s", self._address)
-                    self._data.RealTime = None
-                    await client.start_notify(
-                        CHARACTERISTIC_UUID_NOTIFY, self._notify_callback
-                    )
-                    # koshi: never wait forever (would hold the proxy connection slot)
-                    async with asyncio.timeout(15):
-                        while self._data is None or self._data.RealTime is None:
-                            await asyncio.sleep(0.5)
-                    _LOGGER.debug("Finishing wait for data from BM6 at %s", self._address)
-                    await client.stop_notify(CHARACTERISTIC_UUID_NOTIFY)
-
-                    # The following code is commented out but can be used to get firmware version data
-                    # _LOGGER.debug("Write to BM6 at %s characteristic %s", device.address, CHARACTERISTIC_UUID_WRITE)
-                    # await client.write_gatt_char(CHARACTERISTIC_UUID_WRITE,
-                    #                              self._encrypt(bytearray.fromhex(GATT_DATA_VERSION)),
-                    #                              response=True)
-                    # _LOGGER.debug("Wait for data from BM6 at %s", device.address)
-                    # self._data.Firmware = None
-                    # await client.start_notify(CHARACTERISTIC_UUID_NOTIFY,
-                    #                           self._notify_callback)
-                    # while self._data is None or self._data.Firmware is None:
-                    #     await asyncio.sleep(0.5)
-                    # _LOGGER.debug("Finishing wait for data from BM6 at %s", device.address)
-                    # await client.stop_notify(CHARACTERISTIC_UUID_NOTIFY)
-            except Exception as e:
-                e.add_note = f"Using scanner {scanner.scanner.name}"
-                exceptions.append(e)
-                _LOGGER.warning("Error while reading BM6 at %s: %r", self._address, e)
-            if self._data.RealTime:
+                _LOGGER.debug(
+                    "Write to BM6 at %s characteristic %s (attempt %d)",
+                    self._address,
+                    CHARACTERISTIC_UUID_WRITE,
+                    attempt,
+                )
+                await client.write_gatt_char(
+                    CHARACTERISTIC_UUID_WRITE,
+                    self._encrypt(bytearray.fromhex(GATT_DATA_REALTIME)),
+                    response=True,
+                )
+                _LOGGER.debug("Wait for data from BM6 at %s", self._address)
+                self._data.RealTime = None
+                await client.start_notify(
+                    CHARACTERISTIC_UUID_NOTIFY, self._notify_callback
+                )
+                # never wait forever (would hold the proxy connection slot)
+                async with asyncio.timeout(15):
+                    while self._data.RealTime is None:
+                        await asyncio.sleep(0.5)
+                _LOGGER.debug("Finishing wait for data from BM6 at %s", self._address)
+                await client.stop_notify(CHARACTERISTIC_UUID_NOTIFY)
                 return self._data
-        # koshi: only give up after every scanner was tried
-        if exceptions:
-            raise BM6DeviceError(
-                f"Error while reading BM6 at {self._address}: {exceptions!r}"
-            ) from exceptions[0]
-        raise BM6DeviceError(f"Error while reading BM6 at {self._address}")
+            except Exception as e:  # noqa: BLE001
+                exceptions.append(e)
+                _LOGGER.warning(
+                    "Error while reading BM6 at %s (attempt %d/%d): %r",
+                    self._address,
+                    attempt,
+                    READ_ATTEMPTS,
+                    e,
+                )
+            finally:
+                if client is not None:
+                    try:
+                        await client.disconnect()
+                    except Exception:  # noqa: BLE001
+                        pass
+        raise BM6DeviceError(
+            f"Error while reading BM6 at {self._address}: {exceptions!r}"
+        ) from exceptions[-1]

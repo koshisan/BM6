@@ -50,6 +50,8 @@ if TYPE_CHECKING:
 
 _LOGGER = logging.getLogger(__name__)
 
+MAX_TOLERATED_FAILURES = 3  # koshi
+
 
 class BM6DataUpdateCoordinator(DataUpdateCoordinator):
     """Class to manage fetching data from the BM6 device."""
@@ -60,6 +62,8 @@ class BM6DataUpdateCoordinator(DataUpdateCoordinator):
         self.config_entry = config_entry
         self.device_address = config_entry.data[CONF_DEVICE_ADDRESS]
         self._battery = Battery(config_entry.data)
+        # koshi: keep the last values across a few failed polls (weak BLE link)
+        self._consecutive_failures = 0
         super().__init__(
             hass,
             _LOGGER,
@@ -83,6 +87,7 @@ class BM6DataUpdateCoordinator(DataUpdateCoordinator):
                 + self.config_entry.data[CONF_TEMPERATURE_OFFSET]
             )
             self._battery.update(data.RealTime, voltage_corrected)
+            self._consecutive_failures = 0
             return {
                 KEY_VOLTAGE_DEVICE: data.RealTime.Voltage,
                 KEY_VOLTAGE_CORRECTED: voltage_corrected,
@@ -107,14 +112,19 @@ class BM6DataUpdateCoordinator(DataUpdateCoordinator):
                 KEY_RAPID_DECELERATION: data.RealTime.RapidDeceleration,
                 KEY_BLUETOOTH_SCANNER: data.Advertisement.Scanner,
             }
-        except BM6DeviceError as e:
+        except Exception as e:
+            self._consecutive_failures += 1
+            if self.data and self._consecutive_failures <= MAX_TOLERATED_FAILURES:
+                _LOGGER.warning(
+                    "BM6 at %s not readable (%d/%d), keeping last values: %s",
+                    self.device_address,
+                    self._consecutive_failures,
+                    MAX_TOLERATED_FAILURES,
+                    e,
+                )
+                return self.data
             _LOGGER.error("BM6 device error at %s: %s", self.device_address, e)
             raise UpdateFailed(f"BM6 device error: {e}") from e
-        except Exception as e:
-            _LOGGER.error(
-                "Unexpected error while reading BM6 at %s: %s", self.device_address, e
-            )
-            raise UpdateFailed(f"Unexpected error: {e}") from e
 
     def get_diagnostic_data(self) -> dict:
         """Return diagnostic data for the BM6 device."""

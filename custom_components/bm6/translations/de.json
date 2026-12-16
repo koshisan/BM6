@@ -161,7 +161,7 @@
                 }
             },
             "state": {
-                "name": "Stan",
+                "name": "Zustand",
                 "state": {
                     "unknown": "Unbekannt",
                     "ok": "OK",
@@ -174,13 +174,13 @@
                 }
             },
             "rssi": {
-                "name": "Signalkraft (RSSI)"
+                "name": "Signalstärke (RSSI)"
             },
             "device_percentage": {
-                "name": "Prozentsatz des Geräts"
+                "name": "Prozent (Gerät)"
             },
             "device_state": {
-                "name": "Zustand des Geräts",
+                "name": "Zustand (Gerät)",
                 "state": {
                     "unknown": "Unbekannt",
                     "ok": "OK",
@@ -192,10 +192,10 @@
                 "name": "Beschleunigung"
             },
             "rapid_deceleration": {
-                "name": "Langsamkeit"
+                "name": "Verzögerung"
             },
             "bluetooth_scanner": {
-                "name": "Skaner Bluetooth"
+                "name": "Bluetooth-Scanner"
             }
         }
     },
@@ -208,9 +208,9 @@
         },
         "battery_type": {
             "options": {
-                "fla": "Überflutete Säure-Alley (FLA)",
+                "fla": "Nassbatterie (FLA)",
                 "efb": "Verstärkte Nassbatterie (EFB)",
-                "agm": "Absorbing Glasmatte (AGM)",
+                "agm": "Vlies-/AGM-Batterie (AGM)",
                 "gel": "Gelzellen (Gel)",
                 "nicd": "Nickel-Cadmia (NICD)",
                 "nimh": "Nickel-Metallwasser (NIMH)",
