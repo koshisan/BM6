@@ -209,6 +209,7 @@
         "battery_type": {
             "options": {
                 "fla": "Översvämmad syra-gränd (FLA)",
+                "efb": "Enhanced flooded battery (EFB)",
                 "agm": "Absorberande glasmatta (årsstämma)",
                 "gel": "Gelceller (gel)",
                 "nicd": "Nickel-Cadmia (NICD)",

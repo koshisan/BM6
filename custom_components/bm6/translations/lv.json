@@ -209,6 +209,7 @@
         "battery_type": {
             "options": {
                 "fla": "Applūdušā skābe-Alley (FLA)",
+                "efb": "Enhanced flooded battery (EFB)",
                 "agm": "Absorbējot stikla paklāju (AGM)",
                 "gel": "Gēla šūnas (želeja)",
                 "nicd": "Niķeļa-kadmija (NICD)",

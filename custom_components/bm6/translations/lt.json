@@ -209,6 +209,7 @@
         "battery_type": {
             "options": {
                 "fla": "Užtvindytas rūgšties alley (FLA)",
+                "efb": "Enhanced flooded battery (EFB)",
                 "agm": "Sugeriantis stiklo kilimėlis (AGM)",
                 "gel": "Gelio ląstelės (gelis)",
                 "nicd": "Nikelis-kadmia (NICD)",

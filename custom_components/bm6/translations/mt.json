@@ -209,6 +209,7 @@
         "battery_type": {
             "options": {
                 "fla": "Aċidu mgħarrqa (FLA)",
+                "efb": "Enhanced flooded battery (EFB)",
                 "agm": "Tapit tal-ħġieġ li jassorbi (AGM)",
                 "gel": "Ċelloli tal-ġel (ġel)",
                 "nicd": "Nickel-Cadmia (NICD)",

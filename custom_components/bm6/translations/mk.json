@@ -209,6 +209,7 @@
         "battery_type": {
             "options": {
                 "fla": "Поплавена киселина-али (фла)",
+                "efb": "Enhanced flooded battery (EFB)",
                 "agm": "Апсорбирање на стаклена мат (АГМ)",
                 "gel": "Клетки на гел (гел)",
                 "nicd": "Никел-кадмија (NICD)",

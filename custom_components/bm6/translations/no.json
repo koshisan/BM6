@@ -209,6 +209,7 @@
         "battery_type": {
             "options": {
                 "fla": "Oversvømmet syre-smule (FLA)",
+                "efb": "Enhanced flooded battery (EFB)",
                 "agm": "Absorberende glassmatte (AGM)",
                 "gel": "Gelceller (gel)",
                 "nicd": "Nickel-Cadmia (NICD)",

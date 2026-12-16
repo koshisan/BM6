@@ -209,6 +209,7 @@
         "battery_type": {
             "options": {
                 "fla": "Tulva happokaalli (FLA)",
+                "efb": "Enhanced flooded battery (EFB)",
                 "agm": "Absorboiva lasimato (AGM)",
                 "gel": "Geelisolut (geeli)",
                 "nicd": "Nickel-Cadmia (NICD)",

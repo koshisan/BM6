@@ -209,6 +209,7 @@
         "battery_type": {
             "options": {
                 "fla": "Flóð sýru-alley (FLA)",
+                "efb": "Enhanced flooded battery (EFB)",
                 "agm": "Frásogandi glermat (aðalfundur)",
                 "gel": "Hlaupfrumur (hlaup)",
                 "nicd": "Nikkel-Cadmia (NICD)",

@@ -209,6 +209,7 @@
         "battery_type": {
             "options": {
                 "fla": "Poplavljena kislina (FLA)",
+                "efb": "Enhanced flooded battery (EFB)",
                 "agm": "Absorbirajoča steklena preproga (AGM)",
                 "gel": "Gel celice (gel)",
                 "nicd": "Nikelj-kadmija (NICD)",

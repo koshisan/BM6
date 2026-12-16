@@ -209,6 +209,7 @@
         "battery_type": {
             "options": {
                 "fla": "Zatopená kyselina-alley (FLA)",
+                "efb": "Enhanced flooded battery (EFB)",
                 "agm": "Absorbující skleněná rohož (AGM)",
                 "gel": "Gelové buňky (gel)",
                 "nicd": "Nickel-Cadmia (NICD)",

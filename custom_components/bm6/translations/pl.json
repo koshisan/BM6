@@ -209,6 +209,7 @@
     "battery_type": {
       "options": {
         "fla": "Zalewana Kwasowo-ołowiowa (FLA)",
+        "efb": "Enhanced flooded battery (EFB)",
         "agm": "Absorbująca mata szklana (AGM)",
         "gel": "Ogniwa żelowe (GEL)",
         "nicd": "Niklowo-kadmowa (NiCd)",

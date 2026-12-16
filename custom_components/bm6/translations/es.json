@@ -209,6 +209,7 @@
         "battery_type": {
             "options": {
                 "fla": "Ácido inundado (fla)",
+                "efb": "Enhanced flooded battery (EFB)",
                 "agm": "Absorbiendo estera de vidrio (AGM)",
                 "gel": "Células de gel (gel)",
                 "nicd": "Níquel-cadmia (NICD)",

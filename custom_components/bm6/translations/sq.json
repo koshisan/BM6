@@ -209,6 +209,7 @@
         "battery_type": {
             "options": {
                 "fla": "Acidi i përmbytur-Acid (FLA)",
+                "efb": "Enhanced flooded battery (EFB)",
                 "agm": "Mbërthimi i qelqit (AGM)",
                 "gel": "Qelizat xhel (xhel)",
                 "nicd": "Nikel-Cadmia (NICD)",

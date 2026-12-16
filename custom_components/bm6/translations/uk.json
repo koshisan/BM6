@@ -209,6 +209,7 @@
         "battery_type": {
             "options": {
                 "fla": "Затоплений кислот-безліч (Фла)",
+                "efb": "Enhanced flooded battery (EFB)",
                 "agm": "Поглинання скляного килима (AGM)",
                 "gel": "Гель -клітини (гель)",
                 "nicd": "Нікель-кадмія (NICD)",

@@ -209,6 +209,7 @@
         "battery_type": {
             "options": {
                 "fla": "Alley aigéad tuilte (FLA)",
+                "efb": "Enhanced flooded battery (EFB)",
                 "agm": "Mata gloine a ionsú (CGB)",
                 "gel": "Cealla Glóthach (glóthach)",
                 "nicd": "Nicil-Cadmia (NICD)",

@@ -209,6 +209,7 @@
         "battery_type": {
             "options": {
                 "fla": "Poplavljena kiselina-Alley (FLA)",
+                "efb": "Enhanced flooded battery (EFB)",
                 "agm": "Upijajući stakleni prostirk (AGM)",
                 "gel": "Stanice gela (gel)",
                 "nicd": "Nikl-cadmia (nicd)",

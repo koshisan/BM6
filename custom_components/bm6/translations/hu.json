@@ -209,6 +209,7 @@
         "battery_type": {
             "options": {
                 "fla": "Elárasztott sav alley (FLA)",
+                "efb": "Enhanced flooded battery (EFB)",
                 "agm": "Elnyelő üvegszőnyeg (AGM)",
                 "gel": "Gélsejtek (gél)",
                 "nicd": "Nikkel-cadmia (NICD)",

@@ -39,6 +39,7 @@ class BatteryType(Enum):
     """
 
     FLA = "fla"  # "Flooded Lead-Acid (FLA)"
+    EFB = "efb"  # "Enhanced Flooded Battery (EFB)" - koshi: start-stop / idling-stop
     AGM = "agm"  # "Absorbent Glass Mat (AGM)"
     GEL = "gel"  # "Gel Cell (GEL)"
     NiCd = "nicd"  # "Nickel-Cadmium (NiCd)"
@@ -202,6 +203,20 @@ battery_voltage_ranges = {
     (BatteryType.FLA, BatteryVoltage.V12): BatteryRange(
         dvr=VoltageRange(10.5, 12.7),
         cvr=VoltageRange(13.8, 14.4),
+        soc=VoltageRange(12.0, 12.7),
+        sod=VoltageRange(10.5, 12.0),
+    ),
+    # koshi: EFB rests like a flooded battery but is charged harder by
+    # start-stop alternators (up to ~14.8 V)
+    (BatteryType.EFB, BatteryVoltage.V6): BatteryRange(
+        dvr=VoltageRange(5.8, 6.35),
+        cvr=VoltageRange(6.9, 7.4),
+        soc=VoltageRange(6.0, 6.35),
+        sod=VoltageRange(5.8, 6.0),
+    ),
+    (BatteryType.EFB, BatteryVoltage.V12): BatteryRange(
+        dvr=VoltageRange(10.5, 12.7),
+        cvr=VoltageRange(13.8, 14.8),
         soc=VoltageRange(12.0, 12.7),
         sod=VoltageRange(10.5, 12.0),
     ),
@@ -403,6 +418,11 @@ class Battery:
             BM6RealTimeState.LowVoltage: BatteryState.LowVoltage,
             BM6RealTimeState.Charging: BatteryState.Charging,
         }
+        # koshi: the device delivers a plain int, the mapping is keyed by enum members
+        try:
+            state = BM6RealTimeState(state)
+        except ValueError:
+            return BatteryState.Unknown
         return state_mapping.get(state, BatteryState.Unknown)
 
     def _update_percent(self):

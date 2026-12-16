@@ -209,6 +209,7 @@
         "battery_type": {
             "options": {
                 "fla": "Su basmış asit-alley (FLA)",
+                "efb": "Enhanced flooded battery (EFB)",
                 "agm": "Emici Cam Mat (AGM)",
                 "gel": "Jel hücreler (jel)",
                 "nicd": "Nikel-cadmia (NICD)",

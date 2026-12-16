@@ -209,6 +209,7 @@
         "battery_type": {
             "options": {
                 "fla": "Flooded acid-alley (FLA)",
+                "efb": "Enhanced flooded battery (EFB)",
                 "agm": "Absorbing glass mat (AGM)",
                 "gel": "Gel cells (gel)",
                 "nicd": "Nickel-cadmia (Nicd)",

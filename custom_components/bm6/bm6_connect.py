@@ -207,8 +207,10 @@ class BM6Connector:
                     await client.start_notify(
                         CHARACTERISTIC_UUID_NOTIFY, self._notify_callback
                     )
-                    while self._data is None or self._data.RealTime is None:
-                        await asyncio.sleep(0.5)
+                    # koshi: never wait forever (would hold the proxy connection slot)
+                    async with asyncio.timeout(15):
+                        while self._data is None or self._data.RealTime is None:
+                            await asyncio.sleep(0.5)
                     _LOGGER.debug("Finishing wait for data from BM6 at %s", self._address)
                     await client.stop_notify(CHARACTERISTIC_UUID_NOTIFY)
 
@@ -228,14 +230,12 @@ class BM6Connector:
             except Exception as e:
                 e.add_note = f"Using scanner {scanner.scanner.name}"
                 exceptions.append(e)
-                _LOGGER.warning("Error while reading BM6 at %s: %s", self._address, e)
-            if not self._data.RealTime:
-                if len(exceptions) > 0:
-                    raise BM6DeviceError(
-                        f"Error while reading BM6 at {self._address}: {exceptions}"
-                    ) from exceptions[0]
-                else:
-                    raise BM6DeviceError(
-                        f"Error while reading BM6 at {self._address}"
-                    )
-        return self._data if self._data else None
+                _LOGGER.warning("Error while reading BM6 at %s: %r", self._address, e)
+            if self._data.RealTime:
+                return self._data
+        # koshi: only give up after every scanner was tried
+        if exceptions:
+            raise BM6DeviceError(
+                f"Error while reading BM6 at {self._address}: {exceptions!r}"
+            ) from exceptions[0]
+        raise BM6DeviceError(f"Error while reading BM6 at {self._address}")

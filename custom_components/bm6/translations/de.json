@@ -209,6 +209,7 @@
         "battery_type": {
             "options": {
                 "fla": "Überflutete Säure-Alley (FLA)",
+                "efb": "Verstärkte Nassbatterie (EFB)",
                 "agm": "Absorbing Glasmatte (AGM)",
                 "gel": "Gelzellen (Gel)",
                 "nicd": "Nickel-Cadmia (NICD)",

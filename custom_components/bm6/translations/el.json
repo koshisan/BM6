@@ -209,6 +209,7 @@
         "battery_type": {
             "options": {
                 "fla": "Πλημμυρισμένο οξύ-αλήο (FLA)",
+                "efb": "Enhanced flooded battery (EFB)",
                 "agm": "Απορροφητικό γυαλί (AGM)",
                 "gel": "Κύτταρα πηκτής (πήκτωμα)",
                 "nicd": "Νικελίου-Καντμία (NICD)",
